@@ -3,9 +3,9 @@
 h1{font-size:20px;margin:2px 0 8px}.row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
 button{border:0;border-radius:999px;padding:8px 12px;font-size:15px;background:#fff}button.on{background:#3d7a1e;color:#fff}button.dark{background:#14231a;color:#fff}
 .card{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 1px 4px #0001}
-.name{font-size:18px;font-weight:800}.op{display:inline-block;color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:700}
+.name{font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}.op{display:inline-block;color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:700}
 .price{font-size:17px;margin:5px 0}.price b{font-size:19px}.total{float:right;font-size:20px;font-weight:900;color:#2f6414}
-a.btn{display:inline-block;background:#b9e33c;color:#14231a;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:800;margin-right:6px}
+a.btn{display:inline-block;background:#b9e33c;color:#14231a;text-decoration:none;border-radius:10px;padding:8px 10px;font-weight:800;margin-left:6px;font-size:14px;white-space:nowrap}
 a.nav{background:#eef3ec}.small{font-size:13px;color:#5a6b5f}input[type=range]{width:100%}
 #status{background:#fff8d6;border:1px solid #e3c94a;border-radius:10px;padding:8px;font-size:14px;display:none}
 </style></head><body>
@@ -38,11 +38,11 @@ function render(){
  var arr=stations.map(function(s){var km=dist(pos.lat,pos.lng,s.lat,s.lng);var charge=kwh*s[type];var park=s.park*parkH;var total=charge+park-(s.coupon||0);return{s:s,km:km,mins:Math.round(km*2.6),charge:charge,park:park,total:total}});
  arr.sort(function(a,b){return mode==='cost'?a.total-b.total:a.km-b.km});
  document.getElementById('list').innerHTML=arr.map(function(x,i){var s=x.s;
- return '<div class="card"><div class="name">'+(i===0?'🏆 ':'')+(i+1)+'. '+s.name+'</div>'
+ return '<div class="card"><div class="name"><span>'+(i===0?'🏆 ':'')+(i+1)+'. '+s.name+'</span><span><a class="btn" href="'+s.app+'">開App</a><a class="btn nav" href="https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng+'">🧭導航</a></span></div>'
  +'<span class="op" style="background:'+s.color+'">'+s.op+'</span> '+x.km.toFixed(1)+'km · 約'+x.mins+'分鐘 · '+(type==='ac'?'中充':'快充')+' $'+s[type]+'/kWh'
  +'<div class="price">充電費<b>$'+x.charge.toFixed(1)+'</b>＋泊車費<b>$'+x.park+'</b>'+(s.coupon?'−券<b>$30</b>':'')+'<span class="total">總$'+x.total.toFixed(1)+'</span></div>'
  +(s.note?'<div class="small">'+s.note+'</div>':'')
- +'<a class="btn" href="'+s.app+'">開App</a><a class="btn nav" href="https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng+'">🧭 導航</a></div>'}).join('');
+ +'</div>'}).join('');
 }
 document.getElementById('cur').oninput=render;
 function bind(cls,fn){document.querySelectorAll('.'+cls).forEach(function(b){b.onclick=function(){document.querySelectorAll('.'+cls).forEach(function(x){x.classList.remove('on')});b.classList.add('on');fn(+b.dataset.v);render()}})}
@@ -55,8 +55,9 @@ function gps(){
  var st=document.getElementById('status');st.style.display='block';st.textContent='定位中…';
  if(!navigator.geolocation){st.textContent='呢個瀏覽器唔支援 GPS';return}
  navigator.geolocation.getCurrentPosition(function(p){
-  pos={lat:p.coords.latitude,lng:p.coords.longitude,label:'GPS 目前位置 '+new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'})+'（誤差約'+Math.round(p.coords.accuracy)+'米）'};
+  pos={lat:p.coords.latitude,lng:p.coords.longitude,label:'GPS 目前位置'};
   st.style.display='none';render();
+  fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+p.coords.latitude+'&lon='+p.coords.longitude+'&zoom=16&accept-language=zh-Hant').then(function(r){return r.json()}).then(function(j){var a=j.address||{};var short=[a.road,a.suburb||a.neighbourhood||a.city_district].filter(Boolean).join(' ');if(short){pos.label=short;render()}}).catch(function(){});
  },function(e){st.textContent='GPS 失敗（'+e.message+'）。請喺 Safari 設定允許定位，或用深井預設計。';render()},
  {enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
