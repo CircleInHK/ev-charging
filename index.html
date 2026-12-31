@@ -16,9 +16,9 @@ a.nav{background:#eef3ec}.small{font-size:13px;color:#5a6b5f}input[type=range]{w
 <div class="row">充到 <button class="tgt on" data-v="80">80%</button><button class="tgt" data-v="90">90%</button><button class="tgt" data-v="100">100%</button>
 泊車 <button class="park on" data-v="1">1小時</button><button class="park" data-v="2">2小時</button><button class="park" data-v="3">3小時</button></div>
 <div class="row"><button id="sortCost" class="on">💰 最平</button><button id="sortDist">📍 最近</button>
-<button id="ac" class="dark">🔌 中充AC（預設）</button><button id="dc">⚡ 快充DC</button></div>
+<button id="ac" class="dark">🔌 中充AC</button><button id="dc">⚡ 快充DC</button></div>
 <div id="list"></div>
-<p class="small">即時空位要入營運商 App 查，呢度唔會扮有。Shell 用官方直達連結；中電/Cornerstone 經 App Store 撳「開啟」。收費參考，以 App 為準。優惠券：Citi HK$30 Shell 券至 2027-03-01。數據更新：2026-12-31 v3</p>
+<p class="small">即時空位要入營運商 App 查，呢度唔會扮有。Shell 用官方直達連結；中電/Cornerstone 經 App Store 撳「開啟」。收費參考，以 App 為準。優惠券：Citi HK$30 Shell 券至 2027-03-01。數據更新：2026-12-31 v4</p>
 <script>
 var stations=[
 {name:'青衣長發廣場停車場',op:'中電源動 CLPe',color:'#f26522',lat:22.3567,lng:114.1047,ac:2.9,dc:3.9,park:68,app:'https://apps.apple.com/hk/app/id6636520872',note:'領展 EV泊 $5/小時（任何消費）'},
@@ -55,9 +55,9 @@ function gps(){
  var st=document.getElementById('status');st.style.display='block';st.textContent='定位中…';
  if(!navigator.geolocation){st.textContent='呢個瀏覽器唔支援 GPS';return}
  navigator.geolocation.getCurrentPosition(function(p){
-  pos={lat:p.coords.latitude,lng:p.coords.longitude,label:'GPS 目前位置'};
+  pos={lat:p.coords.latitude,lng:p.coords.longitude,label:'GPS 定位中…'};
   st.style.display='none';render();
-  fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv3&lat='+p.coords.latitude+'&lon='+p.coords.longitude+'&zoom=16&accept-language=zh-Hant').then(function(r){return r.json()}).then(function(j){var a=j.address||{};var short=[a.road,a.suburb||a.neighbourhood||a.city_district].filter(Boolean).join(' ');if(short){pos.label=short;render()}}).catch(function(){});
+  fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv4&lat='+p.coords.latitude+'&lon='+p.coords.longitude+'&zoom=16&accept-language=zh-Hant').then(function(r){return r.json()}).then(function(j){var a=j.address||{};var short=[a.road,a.suburb||a.neighbourhood||a.city_district].filter(Boolean).join(' ');pos.label=short||('GPS '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4));render()}).catch(function(){pos.label='GPS '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4);render()});
  },function(e){st.textContent='GPS 失敗（'+e.message+'）。請喺 Safari 設定允許定位，或用深井預設計。';render()},
  {enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
