@@ -18,24 +18,25 @@ a.nav{background:#eef3ec}.small{font-size:13px;color:#5a6b5f}input[type=range]{w
 <div class="row"><button id="sortCost" class="on">💰 最平</button><button id="sortDist">📍 最近</button>
 <button id="ac" class="dark">🔌 中充AC</button><button id="dc">⚡ 快充DC</button></div>
 <div id="list"></div>
-<p class="small">即時空位要入營運商 App 查，呢度唔會扮有。Shell 用官方直達連結；中電/Cornerstone 經 App Store 撳「開啟」。收費參考，以 App 為準。優惠券：Citi HK$30 Shell 券至 2027-03-01。數據更新：2026-12-31 v5</p>
+<p class="small">即時空位要入營運商 App 查，呢度唔會扮有。Shell 用官方直達連結；中電/Cornerstone 經 App Store 撳「開啟」。收費參考，以 App 為準。優惠券：Citi HK$30 Shell 券至 2027-03-01。數據更新：2026-12-31 v6</p>
 <script>
 var stations=[
-{name:'青衣長發廣場停車場',op:'中電源動 CLPe',color:'#f26522',lat:22.3567,lng:114.1047,ac:2.9,dc:3.9,park:68,app:'https://apps.apple.com/hk/app/id6636520872',note:'領展 EV泊 $5/小時（任何消費）',detail:'青衣擔桿山路6號長發廣場停車場（領展）。中電源動 CLPe 中充約$2.9、快充約$3.9/kWh，位數/功率以 CLPe App 為準。領展 EV泊：任何金額電子消費 $5/小時泊車（10:00-21:30進出，每日一次，服務台兌換）。'},
-{name:'青衣長安邨一期停車場',op:'中電源動 CLPe',color:'#f26522',lat:22.3600,lng:114.1010,ac:2.9,dc:3.9,park:71,app:'https://apps.apple.com/hk/app/id6636520872',note:'領展 EV泊 $5/小時',detail:'青衣長安邨一期停車場（領展）。CLPe 中充約$2.9、快充約$3.9/kWh，以 App 為準。EV泊 $5/小時（任何消費，10:00-21:30，每日一次）。'},
-{name:'葵芳多層停車場',op:'Cornerstone GO',color:'#1b9aaa',lat:22.3579,lng:114.1278,ac:2.9,dc:3.4,park:72,app:'https://apps.apple.com/hk/app/id1484934105',note:'',detail:'葵芳多層停車場。Cornerstone GO 中充$2.9、快充非繁忙$3.4/繁忙$3.6/kWh；月費$780包300kWh（約$2.6/kWh，12個月合約）。位數以 Cornerstone App 為準。'},
-{name:'愉景新城 D·PARK L7',op:'Shell Recharge',color:'#d22630',lat:22.3679,lng:114.1136,ac:3.35,dc:3.75,park:26,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'6×100kW DC；消費免泊',detail:'荃灣愉景新城 D·PARK L7，Shell 6×100kW DC + 7kW AC。DC約$3.75、AC約$3.35/kWh。泊車平日$20/假日$26；如心賞電子消費平日滿$100免1小時、$200免2小時（最多5小時）。Citi $30 Shell券適用（至2027-03-01，開充前套用）。'},
-{name:'荃新天地一期 1/F',op:'Shell Recharge',color:'#d22630',lat:22.3688,lng:114.1115,ac:3.3,dc:3.75,park:25,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'DC C16/C17；消費$200免1小時',detail:'荃新天地一期1/F：DC 2個 C16/C17 60kW CCS2；AC 2個 C14/C15 7kW。Shell AC約$3.3、DC約$3.75/kWh。泊車平日$18/假日$25，消費$200免1小時、$400免2小時（最多2張單據）。Citi $30券適用。'},
-{name:'荃新天地二期 B1/F',op:'Shell Recharge',color:'#d22630',lat:22.3695,lng:114.1100,ac:3.3,dc:3.75,park:25,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'DC C2/C3',detail:'荃新天地二期B1/F：DC 2個 C2/C3；AC 2個 C22/C23。Shell AC約$3.3、DC約$3.75/kWh。泊車消費$200免1小時、$400免2小時。Citi $30券適用。'}
+{name:'青衣長發廣場停車場',op:'中電源動 CLPe',color:'#f26522',lat:22.3567,lng:114.1047,ac:2.9,dc:3.9,parkW:68,parkH:68,app:'https://apps.apple.com/hk/app/id6636520872',note:'領展 EV泊 $5/小時（任何消費）',detail:'青衣擔桿山路6號長發廣場停車場（領展）。中電源動 CLPe 中充約$2.9、快充約$3.9/kWh，位數/功率以 CLPe App 為準。領展 EV泊：任何金額電子消費 $5/小時泊車（10:00-21:30進出，每日一次，服務台兌換）。'},
+{name:'青衣長安邨一期停車場',op:'中電源動 CLPe',color:'#f26522',lat:22.3600,lng:114.1010,ac:2.9,dc:3.9,parkW:71,parkH:71,app:'https://apps.apple.com/hk/app/id6636520872',note:'領展 EV泊 $5/小時',detail:'青衣長安邨一期停車場（領展）。CLPe 中充約$2.9、快充約$3.9/kWh，以 App 為準。EV泊 $5/小時（任何消費，10:00-21:30，每日一次）。'},
+{name:'葵芳多層停車場',op:'Cornerstone GO',color:'#1b9aaa',lat:22.3579,lng:114.1278,ac:2.9,dc:3.4,parkW:72,parkH:72,app:'https://apps.apple.com/hk/app/id1484934105',note:'',detail:'葵芳多層停車場。Cornerstone GO 中充$2.9、快充非繁忙$3.4/繁忙$3.6/kWh；月費$780包300kWh（約$2.6/kWh，12個月合約）。位數以 Cornerstone App 為準。'},
+{name:'愉景新城 D·PARK L7',op:'Shell Recharge',color:'#d22630',lat:22.3679,lng:114.1136,ac:3.35,dc:3.75,parkW:20,parkH:26,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'6×100kW DC；消費免泊',detail:'荃灣愉景新城 D·PARK L7，Shell 6×100kW DC + 7kW AC。DC約$3.75、AC約$3.35/kWh。泊車平日$20/假日$26；如心賞電子消費平日滿$100免1小時、$200免2小時（最多5小時）。Citi $30 Shell券適用（至2027-03-01，開充前套用）。'},
+{name:'荃新天地一期 1/F',op:'Shell Recharge',color:'#d22630',lat:22.3688,lng:114.1115,ac:3.3,dc:3.75,parkW:18,parkH:25,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'DC C16/C17；消費$200免1小時',detail:'荃新天地一期1/F：DC 2個 C16/C17 60kW CCS2；AC 2個 C14/C15 7kW。Shell AC約$3.3、DC約$3.75/kWh。泊車平日$18/假日$25，消費$200免1小時、$400免2小時（最多2張單據）。Citi $30券適用。'},
+{name:'荃新天地二期 B1/F',op:'Shell Recharge',color:'#d22630',lat:22.3695,lng:114.1100,ac:3.3,dc:3.75,parkW:18,parkH:25,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'DC C2/C3',detail:'荃新天地二期B1/F：DC 2個 C2/C3；AC 2個 C22/C23。Shell AC約$3.3、DC約$3.75/kWh。泊車消費$200免1小時、$400免2小時。Citi $30券適用。'}
 ];
 var pos={lat:22.3700,lng:114.0630,label:'深井（預設）'},mode='cost',type='ac',target=80,parkH=1;
+function isHoliday(){var d=new Date();var ph=['2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-04-03','2027-04-05','2027-04-06','2027-04-07','2027-05-01','2027-05-13','2027-05-24','2027-06-09','2027-07-01','2027-09-26','2027-10-01','2027-10-07','2027-10-18','2027-12-25','2027-12-27','2026-12-25','2026-12-26'];var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return d.getDay()===0||d.getDay()===6||ph.indexOf(key)>=0}
 function dist(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function render(){
  var cur=+document.getElementById('cur').value;document.getElementById('curv').textContent=cur+'%';
  var kwh=Math.max(0,51.13*(target-cur)/100);
  document.getElementById('batt').textContent=cur+'%→'+target+'% '+kwh.toFixed(1)+' kWh';
  document.getElementById('loc').textContent='📍 '+pos.label;
- var arr=stations.map(function(s){var km=dist(pos.lat,pos.lng,s.lat,s.lng);var charge=kwh*s[type];var park=s.park*parkH;var total=charge+park-(s.coupon||0);return{s:s,km:km,mins:Math.round(km*2.6),charge:charge,park:park,total:total}});
+ var arr=stations.map(function(s){var km=dist(pos.lat,pos.lng,s.lat,s.lng);var charge=kwh*s[type];var park=(isHoliday()?s.parkH:s.parkW)*parkH;var total=charge+park-(s.coupon||0);return{s:s,km:km,mins:Math.round(km*2.6),charge:charge,park:park,total:total}});
  arr.sort(function(a,b){return mode==='cost'?a.total-b.total:a.km-b.km});
  document.getElementById('list').innerHTML=arr.map(function(x,i){var s=x.s;
  return '<div class="card"><div class="name"><span>'+(i===0?'🏆 ':'')+(i+1)+'. '+s.name+'</span><span style="white-space:nowrap"><a class="btn" href="'+s.app+'">開App</a><a class="btn nav" href="https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng+'">🧭導航</a></span></div>'
@@ -57,7 +58,7 @@ function gps(){
  navigator.geolocation.getCurrentPosition(function(p){
   pos={lat:p.coords.latitude,lng:p.coords.longitude,label:'GPS 定位中…'};
   st.style.display='none';render();
-  fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv5&lat='+p.coords.latitude+'&lon='+p.coords.longitude+'&zoom=16&accept-language=zh-Hant').then(function(r){return r.json()}).then(function(j){var a=j.address||{};var short=[a.road,a.suburb||a.neighbourhood||a.city_district].filter(Boolean).join(' ');pos.label=short||('GPS '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4));render()}).catch(function(){pos.label='GPS '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4);render()});
+  fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&localityLanguage=zh').then(function(r){return r.json()}).then(function(j){var short=[j.locality,j.city].filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i}).join(' ');pos.label=short||('GPS '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4));render()}).catch(function(){pos.label='GPS '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4);render()});
  },function(e){st.textContent='GPS 失敗（'+e.message+'）。請喺 Safari 設定允許定位，或用深井預設計。';render()},
  {enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
