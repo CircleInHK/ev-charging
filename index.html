@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>附近充電站</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="附近充電站"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#eef3ec;color:#14231a;padding:10px}
+h1{font-size:20px;margin:2px 0 8px}.row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+button{border:0;border-radius:999px;padding:8px 12px;font-size:15px;background:#fff}button.on{background:#3d7a1e;color:#fff}button.dark{background:#14231a;color:#fff}
+.card{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 1px 4px #0001}
+.name{font-size:18px;font-weight:800}.op{display:inline-block;color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:700}
+.price{font-size:17px;margin:5px 0}.price b{font-size:19px}.total{float:right;font-size:20px;font-weight:900;color:#2f6414}
+a.btn{display:inline-block;background:#b9e33c;color:#14231a;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:800;margin-right:6px}
+a.nav{background:#eef3ec}.small{font-size:13px;color:#5a6b5f}input[type=range]{width:100%}
+#status{background:#fff8d6;border:1px solid #e3c94a;border-radius:10px;padding:8px;font-size:14px;display:none}
+</style></head><body>
+<h1>⚡ 附近充電站</h1>
+<div class="row"><span id="loc">📍 深井（預設）</span><button id="gps">更新位置</button><span id="batt"></span></div>
+<div id="status"></div>
+<div class="row"><span>而家電量 <b id="curv">30%</b></span><input id="cur" type="range" min="5" max="95" value="30"></div>
+<div class="row">充到 <button class="tgt on" data-v="80">80%</button><button class="tgt" data-v="90">90%</button><button class="tgt" data-v="100">100%</button>
+泊車 <button class="park on" data-v="1">1小時</button><button class="park" data-v="2">2小時</button><button class="park" data-v="3">3小時</button></div>
+<div class="row"><button id="sortCost" class="on">💰 最平</button><button id="sortDist">📍 最近</button>
+<button id="ac" class="dark">🔌 中充AC（預設）</button><button id="dc">⚡ 快充DC</button></div>
+<div id="list"></div>
+<p class="small">即時空位要入營運商 App 查，呢度唔會扮有。Shell 用官方直達連結；中電/Cornerstone 經 App Store 撳「開啟」。收費參考，以 App 為準。優惠券：Citi HK$30 Shell 券至 2027-03-01。數據更新：2026-12-31</p>
+<script>
+var stations=[
+{name:'青衣長發廣場停車場',op:'中電源動 CLPe',color:'#f26522',lat:22.3567,lng:114.1047,ac:2.9,dc:3.9,park:68,app:'https://apps.apple.com/hk/app/id6636520872',note:'領展 EV泊 $5/小時（任何消費）'},
+{name:'青衣長安邨一期停車場',op:'中電源動 CLPe',color:'#f26522',lat:22.3600,lng:114.1010,ac:2.9,dc:3.9,park:71,app:'https://apps.apple.com/hk/app/id6636520872',note:'領展 EV泊 $5/小時'},
+{name:'葵芳多層停車場',op:'Cornerstone GO',color:'#1b9aaa',lat:22.3579,lng:114.1278,ac:2.9,dc:3.4,park:72,app:'https://apps.apple.com/hk/app/id1484934105',note:''},
+{name:'愉景新城 D·PARK L7',op:'Shell Recharge',color:'#d22630',lat:22.3679,lng:114.1136,ac:3.35,dc:3.75,park:26,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'6×100kW DC；消費免泊'},
+{name:'荃新天地一期 1/F',op:'Shell Recharge',color:'#d22630',lat:22.3688,lng:114.1115,ac:3.3,dc:3.75,park:25,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'DC C16/C17；消費$200免1小時'},
+{name:'荃新天地二期 B1/F',op:'Shell Recharge',color:'#d22630',lat:22.3695,lng:114.1100,ac:3.3,dc:3.75,park:25,app:'https://shellrecharge.epluscharging.com/',coupon:30,note:'DC C2/C3'}
+];
+var pos={lat:22.3700,lng:114.0630,label:'深井（預設）'},mode='cost',type='ac',target=80,parkH=1;
+function dist(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function render(){
+ var cur=+document.getElementById('cur').value;document.getElementById('curv').textContent=cur+'%';
+ var kwh=Math.max(0,51.13*(target-cur)/100);
+ document.getElementById('batt').textContent=cur+'%→'+target+'% '+kwh.toFixed(1)+' kWh';
+ document.getElementById('loc').textContent='📍 '+pos.label;
+ var arr=stations.map(function(s){var km=dist(pos.lat,pos.lng,s.lat,s.lng);var charge=kwh*s[type];var park=s.park*parkH;var total=charge+park-(s.coupon||0);return{s:s,km:km,mins:Math.round(km*2.6),charge:charge,park:park,total:total}});
+ arr.sort(function(a,b){return mode==='cost'?a.total-b.total:a.km-b.km});
+ document.getElementById('list').innerHTML=arr.map(function(x,i){var s=x.s;
+ return '<div class="card"><div class="name">'+(i===0?'🏆 ':'')+(i+1)+'. '+s.name+'</div>'
+ +'<span class="op" style="background:'+s.color+'">'+s.op+'</span> '+x.km.toFixed(1)+'km · 約'+x.mins+'分鐘 · '+(type==='ac'?'中充':'快充')+' $'+s[type]+'/kWh'
+ +'<div class="price">充電費<b>$'+x.charge.toFixed(1)+'</b>＋泊車費<b>$'+x.park+'</b>'+(s.coupon?'−券<b>$30</b>':'')+'<span class="total">總$'+x.total.toFixed(1)+'</span></div>'
+ +(s.note?'<div class="small">'+s.note+'</div>':'')
+ +'<a class="btn" href="'+s.app+'">開App</a><a class="btn nav" href="https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng+'">🧭 導航</a></div>'}).join('');
+}
+document.getElementById('cur').oninput=render;
+function bind(cls,fn){document.querySelectorAll('.'+cls).forEach(function(b){b.onclick=function(){document.querySelectorAll('.'+cls).forEach(function(x){x.classList.remove('on')});b.classList.add('on');fn(+b.dataset.v);render()}})}
+bind('tgt',function(v){target=v});bind('park',function(v){parkH=v});
+document.getElementById('sortCost').onclick=function(){mode='cost';this.classList.add('on');document.getElementById('sortDist').classList.remove('on');render()};
+document.getElementById('sortDist').onclick=function(){mode='dist';this.classList.add('on');document.getElementById('sortCost').classList.remove('on');render()};
+document.getElementById('ac').onclick=function(){type='ac';this.classList.add('dark');document.getElementById('dc').classList.remove('dark');render()};
+document.getElementById('dc').onclick=function(){type='dc';this.classList.add('dark');document.getElementById('ac').classList.remove('dark');render()};
+function gps(){
+ var st=document.getElementById('status');st.style.display='block';st.textContent='定位中…';
+ if(!navigator.geolocation){st.textContent='呢個瀏覽器唔支援 GPS';return}
+ navigator.geolocation.getCurrentPosition(function(p){
+  pos={lat:p.coords.latitude,lng:p.coords.longitude,label:'GPS 目前位置 '+new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'})+'（誤差約'+Math.round(p.coords.accuracy)+'米）'};
+  st.style.display='none';render();
+ },function(e){st.textContent='GPS 失敗（'+e.message+'）。請喺 Safari 設定允許定位，或用深井預設計。';render()},
+ {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+document.getElementById('gps').onclick=gps;
+render();gps();
+</script></body></html>
